@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <title>Painel Administrativo</title>
+</head>
+<body>
+  <h1 id="painel">Painel Administrativo</h1>
+
+  <nav>
+    <ul>
+      <li><a id="link-denuncias" href="lista_denuncias.html">Ver Denúncias da Região</a></li>
+      <li><a id="link-editar" href="#">Editar Minhas Informações</a></li>
+      <li><a href="#" id="logout">Sair</a></li>
+    </ul>
+  </nav>
+
+  <script>
+    // Buscar dados do usuário logado
+    fetch("/auth/me", { credentials: "include" })
+      .then(res => res.json())
+      .then(data => {
+        document.getElementById("painel").textContent = "Painel Administrativo - Região " + data.regiao;
+        // Agora o link leva direto para lista_denuncia.html
+        document.getElementById("link-denuncias").href = "/lista_denuncias.html";
+        document.getElementById("link-editar").href = "/editar_usuario.html?id=" + data.id;
+      })
+      .catch(err => {
+        document.getElementById("painel").textContent = "Erro ao carregar dados da região.";
+        console.error(err);
+      });
+
+    // Função de logout
+    document.getElementById("logout").addEventListener("click", function (e) {
+      e.preventDefault();
+      fetch("/auth/logout", {
+        method: "POST",
+        credentials: "include"
+      })
+      .then(() => {
+        window.location.href = "/index.html";
+      })
+      .catch(err => console.error("Erro ao fazer logout:", err));
+    });
+  </script>
+</body>
+</html>

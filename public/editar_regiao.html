@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <title>Editar Região</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+</head>
+<body>
+
+  <h1>Editar Região Administrativa</h1>
+
+  <form id="formEditarRegiao">
+    <input type="hidden" id="id_regiao">
+
+    <label for="nome_regiao">Nome da Região:</label>
+    <input type="text" id="nome_regiao" name="nome_regiao" required>
+    
+    <label for="endereco_regiao">Endereço:</label>
+    <input type="text" id="endereco_regiao" name="endereco_regiao">
+
+    <label for="cep_regiao">CEP:</label>
+    <input type="text" id="cep_regiao" name="cep_regiao">
+
+    <label for="telefone_regiao">Telefone:</label>
+    <input type="text" id="telefone_regiao" name="telefone_regiao">
+
+    <label for="email_regiao">Email:</label>
+    <input type="email" id="email_regiao" name="email_regiao">
+
+    <button type="submit">Salvar Alterações</button>
+  </form>
+
+  <p id="mensagem"></p>
+
+  <script>
+    async function carregarRegiao() {
+      const params = new URLSearchParams(window.location.search);
+      const id = params.get('id');
+
+      if (!id) {
+        document.getElementById('mensagem').textContent = "ID da região não informado.";
+        return;
+      }
+
+      const resposta = await fetch(`/api/regioes/${id}`);
+      const regiao = await resposta.json();
+
+      document.getElementById('id_regiao').value = regiao.id_regiao || regiao.id;
+      document.getElementById('nome_regiao').value = regiao.nome_regiao || '';
+      document.getElementById('endereco_regiao').value = regiao.endereco_regiao || '';
+      document.getElementById('cep_regiao').value = regiao.cep_regiao || '';
+      document.getElementById('telefone_regiao').value = regiao.telefone_regiao || '';
+      document.getElementById('email_regiao').value = regiao.email_regiao || '';
+    }
+
+    document.getElementById('formEditarRegiao').addEventListener('submit', async (e) => {
+      e.preventDefault();
+
+      const id = document.getElementById('id_regiao').value;
+      const dados = {
+        nome_regiao: document.getElementById('nome_regiao').value,
+        endereco_regiao: document.getElementById('endereco_regiao').value,
+        cep_regiao: document.getElementById('cep_regiao').value,
+        telefone_regiao: document.getElementById('telefone_regiao').value,
+        email_regiao: document.getElementById('email_regiao').value
+      };
+
+      const resposta = await fetch(`/api/regioes/${id}`, {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(dados)
+      });
+
+      if (resposta.ok) {
+        document.getElementById('mensagem').textContent = "Região atualizada com sucesso!";
+        window.location.href = "/listar_regioes.html";
+      } else {
+        document.getElementById('mensagem').textContent = "Erro ao atualizar região.";
+      }
+    });
+
+    carregarRegiao();
+  </script>
+
+</body>
+</html>

@@ -1,16 +1,54 @@
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
-    <meta charset="UTF-8">
-    <title>Sistema Web</title>
+  <meta charset="UTF-8">
+  <title>Login</title>
 </head>
 <body>
+  <h1>Login</h1>
+  
+  <form id="formLogin">
+    <label>Email:</label>
+    <input type="email" id="email" name="email" required>
+    
+    <label>Senha:</label>
+    <input type="password" id="senha" name="senha" required>
+    
+    <button type="submit">Entrar</button>
+  </form>
 
-    <h1>Bem-vindo ao Sistema</h1>
+  <p id="mensagem"></p>
 
-    <a href="/usuarios">Cadastrar Usuários</a>
-    <br><br>
-    <a href="/usuarios">Listar Usuários</a>
+  
+  <p>Não tem conta? Cadastre-se abaixo:</p>
+  <button onclick="window.location.href='/cadastro_usuarios.html'">Cadastrar</button>
 
+  <script>
+    document.getElementById("formLogin").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const email = document.getElementById("email").value;
+      const senha = document.getElementById("senha").value;
+
+      const resposta = await fetch("/auth/login", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ email, senha })
+      });
+
+      const dados = await resposta.json();
+      document.getElementById("mensagem").textContent = dados.mensagem;
+
+      if (resposta.ok) {
+        
+        if (dados.tipo === "superadmin") {
+          window.location.href = "/home_superadmin.html";
+        } else if (dados.tipo === "admin") {
+          window.location.href = "/home_admin.html";
+        } else {
+          window.location.href = "/home_comum.html";
+        }
+      }
+    });
+  </script>
 </body>
 </html>

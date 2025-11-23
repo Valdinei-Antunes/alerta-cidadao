@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <title>Home do Usuário</title>
+</head>
+<body>
+  <h1 id="bemvindo">Bem-vindo!</h1>
+  <p id="regiao"></p>
+
+  <nav>
+    <a id="link-denuncias" href="#">Minhas Denúncias</a>
+    <a id="link-cadastrar" href="#">Fazer Nova Denúncia</a>
+    <a href="#" id="editar-usuario" style="pointer-events: none; opacity: 0.5;">Editar Usuário</a>
+    <a href="#" id="logout">Sair</a>
+  </nav>
+
+  <script>
+    let usuarioId = null;
+    let regiaoId = null;
+
+    // Buscar dados do usuário logado
+    fetch("/auth/me", { credentials: "include" })
+      .then(res => res.json())
+      .then(data => {
+        usuarioId = data.id;
+        regiaoId = data.regiaoId; // precisa vir do backend
+
+        document.getElementById("bemvindo").textContent = "Bem-vindo, " + data.nome + "!";
+        document.getElementById("regiao").textContent = "Sua região administrativa: " + data.regiao;
+
+        // Atualizar links com os IDs
+        document.getElementById("link-denuncias").href = `/lista_denuncias.html?usuarioId=${usuarioId}&regiaoId=${regiaoId}`;
+        document.getElementById("link-cadastrar").href = `/cadastro_denuncia.html?usuarioId=${usuarioId}&regiaoId=${regiaoId}`;
+
+        // Ativar botão de edição
+        const editarBtn = document.getElementById("editar-usuario");
+        editarBtn.style.pointerEvents = "auto";
+        editarBtn.style.opacity = "1";
+        editarBtn.href = `/editar_usuario.html?id=${usuarioId}`;
+      })
+      .catch(err => {
+        console.error("Erro ao buscar dados do usuário:", err);
+        alert("Não foi possível identificar o usuário logado.");
+      });
+
+    // Função de logout
+    document.getElementById("logout").addEventListener("click", function (e) {
+      e.preventDefault();
+      fetch("/auth/logout", {
+        method: "POST",
+        credentials: "include"
+      }).then(() => {
+        window.location.href = "/index.html";
+      });
+    });
+  </script>
+</body>
+</html>
+
+

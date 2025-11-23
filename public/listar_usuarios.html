@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <title>Listar Usuários</title>
+</head>
+<body>
+  <h1>Lista de Usuários</h1>
+
+  <!-- Filtro -->
+  <label for="filtroEmail">Pesquisar por email:</label>
+  <input type="text" id="filtroEmail" placeholder="Digite o email...">
+  <button onclick="carregarUsuarios()">Filtrar</button>
+
+  <br><br>
+
+  <table border="1">
+    <thead>
+      <tr>
+        <th>ID</th>
+        <th>Nome</th>
+        <th>Email</th>
+        <th>Telefone</th>
+        <th>Tipo</th>
+        <th>Ações</th>
+      </tr>
+    </thead>
+    <tbody id="tabelaUsuarios"></tbody>
+  </table>
+
+  <script>
+    async function carregarUsuarios() {
+      const email = document.getElementById('filtroEmail').value.trim();
+
+      let url = '/api/users';
+      if (email !== '') {
+        url += `?email=${encodeURIComponent(email)}`;
+      }
+
+      const resposta = await fetch(url);
+      const usuarios = await resposta.json();
+
+      const tabela = document.getElementById('tabelaUsuarios');
+      tabela.innerHTML = '';
+
+      usuarios.forEach(u => {
+        tabela.innerHTML += `
+          <tr>
+            <td>${u.id_usuario}</td>
+            <td>${u.nome_usuario}</td>
+            <td>${u.email_usuario}</td>
+            <td>${u.telefone_usuario || ''}</td>
+            <td>${u.tipo_usuario}</td>
+            <td>
+              <button onclick="editarUsuario(${u.id_usuario})">Editar</button>
+              <button onclick="deletarUsuario(${u.id_usuario})">Excluir</button>
+            </td>
+          </tr>
+        `;
+      });
+    }
+
+    async function deletarUsuario(id) {
+      if (confirm("Deseja realmente excluir este usuário?")) {
+        await fetch(`/api/users/${id}`, { method: 'DELETE' });
+        carregarUsuarios();
+      }
+    }
+
+    function editarUsuario(id) {
+      window.location.href = `/editar_usuario.html?id=${id}`;
+    }
+
+    carregarUsuarios();
+  </script>
+</body>
+</html>

@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <title>Listar Regiões</title>
+</head>
+<body>
+  <h1>Lista de Regiões</h1>
+
+  <!-- 🔍 FILTRO -->
+  <div style="margin-bottom: 15px;">
+    <label><strong>Filtrar por nome:</strong></label>
+    <input type="text" id="input-filtro" placeholder="Digite o nome da região">
+    <button id="btn-filtrar">Filtrar</button>
+  </div>
+
+  <table border="1">
+    <thead>
+      <tr>
+        <th>ID</th>
+        <th>Nome</th>
+        <th>Email</th>
+        <th>Telefone</th>
+        <th>Endereço</th>
+        <th>CEP</th>
+        <th>Ações</th>
+      </tr>
+    </thead>
+    <tbody id="tabelaRegioes"></tbody>
+  </table>
+
+  <script>
+    async function carregarRegioes(filtro = "") {
+      let endpoint = "/api/regioes";
+
+      if (filtro.trim() !== "") {
+        endpoint += "?nome=" + encodeURIComponent(filtro.trim());
+      }
+
+      const resposta = await fetch(endpoint);
+      const regioes = await resposta.json();
+
+      const tabela = document.getElementById("tabelaRegioes");
+      tabela.innerHTML = "";
+
+      if (regioes.length === 0) {
+        tabela.innerHTML = `
+          <tr><td colspan="7">Nenhuma região encontrada.</td></tr>
+        `;
+        return;
+      }
+
+      regioes.forEach(r => {
+        tabela.innerHTML += `
+          <tr>
+            <td>${r.id_regiao}</td>
+            <td>${r.nome_regiao}</td>
+            <td>${r.email_regiao || ''}</td>
+            <td>${r.telefone_regiao || ''}</td>
+            <td>${r.endereco_regiao || ''}</td>
+            <td>${r.cep_regiao || ''}</td>
+            <td>
+              <button onclick="editarRegiao(${r.id_regiao})">Editar</button>
+            </td>
+          </tr>
+        `;
+      });
+    }
+
+    // 🔘 BOTÃO FILTRAR
+    document.getElementById("btn-filtrar").addEventListener("click", () => {
+      const filtro = document.getElementById("input-filtro").value;
+      carregarRegioes(filtro);
+    });
+
+    function editarRegiao(id) {
+      window.location.href = `/editar_regiao.html?id=${id}`;
+    }
+
+    carregarRegioes();
+  </script>
+</body>
+</html>

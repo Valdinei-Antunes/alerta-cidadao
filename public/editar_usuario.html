@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <title>Editar Usuário</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+</head>
+<body>
+
+  <h1>Editar Usuário</h1>
+
+  <form id="formEditar">
+    <input type="hidden" id="id_usuario">
+
+    <label for="nome_usuario">Nome:</label>
+    <input type="text" id="nome_usuario" name="nome_usuario" required>
+
+    <label for="email_usuario">Email:</label>
+    <input type="email" id="email_usuario" name="email_usuario" required>
+
+    <label for="senha_usuario">Senha:</label>
+    <input type="password" id="senha_usuario" name="senha_usuario">
+
+    <label for="endereco_usuario">Endereço:</label>
+    <input type="text" id="endereco_usuario" name="endereco_usuario">
+
+    <label for="telefone_usuario">Telefone:</label>
+    <input type="text" id="telefone_usuario" name="telefone_usuario">
+
+    <label for="cpf_usuario">CPF:</label>
+    <input type="text" id="cpf_usuario" name="cpf_usuario">
+
+    <label for="data_nascimento_usuario">Data de Nascimento:</label>
+    <input type="date" id="data_nascimento_usuario" name="data_nascimento_usuario">
+
+    <!-- Campo de região que será escondido para superadmin -->
+    <div id="campo-regiao">
+      <label for="regiao_usuario">Região Administrativa:</label>
+      <select id="regiao_usuario" name="regiao_usuario">
+        <option value="1">Águas Claras</option>
+        <option value="2">Arniqueiras</option>
+        <option value="3">Brazlândia</option>
+        <option value="4">Candangolândia</option>
+        <option value="5">Ceilândia</option>
+        <option value="6">Cruzeiro</option>
+        <option value="7">Fercal</option>
+        <option value="8">Gama</option>
+        <option value="9">Guará</option>
+        <option value="10">Itapoã</option>
+        <option value="11">Jardim Botânico</option>
+        <option value="12">Lago Norte</option>
+        <option value="13">Lago Sul</option>
+        <option value="14">Mangueiral</option>
+        <option value="15">Núcleo Bandeirante</option>
+        <option value="16">Park Way</option>
+        <option value="17">Paranoá</option>
+        <option value="18">Planaltina</option>
+        <option value="19">Recanto das Emas</option>
+        <option value="20">Riacho Fundo</option>
+        <option value="21">Riacho Fundo II</option>
+        <option value="22">Samambaia</option>
+        <option value="23">Santa Maria</option>
+        <option value="24">São Sebastião</option>
+        <option value="25">SCIA/Estrutural</option>
+        <option value="26">SIA</option>
+        <option value="27">Sobradinho</option>
+        <option value="28">Sobradinho II</option>
+        <option value="29">Sol Nascente / Pôr do Sol</option>
+        <option value="30">Sudoeste / Octogonal</option>
+        <option value="31">Taguatinga</option>
+        <option value="32">Varjão</option>
+        <option value="33">Vicente Pires</option>
+      </select>
+    </div>
+
+    <label for="cep_usuario">CEP:</label>
+    <input type="text" id="cep_usuario" name="cep_usuario">
+
+    <button type="submit">Salvar Alterações</button>
+  </form>
+
+  <p id="mensagem"></p>
+
+  <script>
+    // variável global para guardar a senha atual
+    let senhaAtual = "";
+
+    async function carregarUsuario() {
+      const params = new URLSearchParams(window.location.search);
+      const id = params.get('id');
+
+      if (!id) {
+        document.getElementById('mensagem').textContent = "ID do usuário não informado.";
+        return;
+      }
+
+      const resposta = await fetch(`/api/users/${id}`);
+      const usuario = await resposta.json();
+
+      document.getElementById('id_usuario').value = usuario.id_usuario || usuario.id;
+      document.getElementById('nome_usuario').value = usuario.nome_usuario || '';
+      document.getElementById('email_usuario').value = usuario.email_usuario || '';
+      document.getElementById('senha_usuario').value = ''; // campo vazio para edição
+      document.getElementById('endereco_usuario').value = usuario.endereco_usuario || '';
+      document.getElementById('telefone_usuario').value = usuario.telefone_usuario || '';
+      document.getElementById('cpf_usuario').value = usuario.cpf_usuario || '';
+      document.getElementById('data_nascimento_usuario').value = usuario.data_nascimento_usuario ? usuario.data_nascimento_usuario.split('T')[0] : '';
+      document.getElementById('regiao_usuario').value = usuario.regiao_usuario || '';
+      document.getElementById('cep_usuario').value = usuario.cep_usuario || '';
+
+      // guarda a senha atual para usar caso o campo fique vazio
+      senhaAtual = usuario.senha_usuario || "";
+
+      // 🔎 Se for superadmin, esconder campo de região
+      if (usuario.tipo_usuario === "superadmin" || usuario.tipo === "superadmin") {
+        document.getElementById("campo-regiao").style.display = "none";
+      }
+    }
+
+    document.getElementById('formEditar').addEventListener('submit', async (e) => {
+      e.preventDefault();
+
+      const id = document.getElementById('id_usuario').value;
+      const dados = {
+        nome_usuario: document.getElementById('nome_usuario').value,
+        email_usuario: document.getElementById('email_usuario').value,
+        endereco_usuario: document.getElementById('endereco_usuario').value,
+        telefone_usuario: document.getElementById('telefone_usuario').value,
+        cpf_usuario: document.getElementById('cpf_usuario').value,
+        data_nascimento_usuario: document.getElementById('data_nascimento_usuario').value,
+        cep_usuario: document.getElementById('cep_usuario').value
+      };
+
+      // 🔎 Se o campo senha estiver vazio, usa a senha atual
+      const senhaDigitada = document.getElementById('senha_usuario').value;
+      if (senhaDigitada && senhaDigitada.trim() !== "") {
+        dados.senha_usuario = senhaDigitada;
+      } else {
+        dados.senha_usuario = senhaAtual;
+      }
+
+      // 🔎 Só envia regiao_usuario se não for superadmin
+      const campoRegiao = document.getElementById("campo-regiao");
+      if (campoRegiao.style.display !== "none") {
+        dados.regiao_usuario = document.getElementById('regiao_usuario').value;
+      }
+
+      const resposta = await fetch(`/api/users/${id}`, {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(dados)
+      });
+
+      if (resposta.ok) {
+        document.getElementById('mensagem').textContent = "Usuário atualizado com sucesso!";
+
+        try {
+          const sessao = await fetch("/auth/me", { credentials: "include" });
+          if (sessao.ok) {
+            const usuario = await sessao.json();
+            if (usuario.tipo === "admin") {
+              window.location.href = "/home_admin.html";
+            } else if (usuario.tipo === "superadmin") {
+              window.location.href = "/home_superadmin.html";
+            } else if (usuario.tipo === "comum") {
+              window.location.href = "/home_comum.html";
+            }
+          } else {
+            window.location.href = "/listar_usuarios.html";
+          }
+        } catch (err) {
+          console.error("Erro ao verificar sessão:", err);
+          window.location.href = "/listar_usuarios.html";
+        }
+      } else {
+        document.getElementById('mensagem').textContent = "Erro ao atualizar usuário.";
+      }
+    });
+
+    carregarUsuario();
+  </script>
+
+</body>
+</html>

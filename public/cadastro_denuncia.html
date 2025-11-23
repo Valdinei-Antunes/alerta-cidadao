@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <title>Cadastrar Denúncia</title>
+</head>
+<body>
+
+  <h1>Cadastrar Denúncia</h1>
+
+  <form id="formDenuncia" enctype="multipart/form-data">
+    <!-- hidden inputs obrigatórios para garantir envio -->
+    <input type="hidden" id="fk_id_usuario" name="fk_id_usuario">
+    <input type="hidden" id="fk_id_regiao" name="fk_id_regiao">
+
+    <label for="tipo_denuncia">Tipo de Denúncia:</label>
+    <select id="tipo_denuncia" name="tipo_denuncia" required>
+      <option value="">Selecione...</option>
+      <option value="seguranca">Problemas de Segurança</option>
+      <option value="saude">Saúde Pública</option>
+      <option value="infraestrutura">Infraestrutura Urbana</option>
+      <option value="meio_ambiente">Meio Ambiente</option>
+      <option value="transporte">Transporte e Mobilidade</option>
+      <option value="servicos_publicos">Serviços Públicos</option>
+      <option value="violencia">Violência ou Criminalidade</option>
+      <option value="corrupcao">Corrupção / Irregularidades Administrativas</option>
+      <option value="outros">Outros</option>
+    </select>
+
+    <label for="descricao_denuncia">Descrição:</label>
+    <textarea id="descricao_denuncia" name="descricao_denuncia" required></textarea>
+
+    <label for="foto_denuncia">Foto:</label>
+    <input type="file" id="foto_denuncia" name="foto_denuncia" accept="image/*">
+
+    <button type="submit">Cadastrar</button>
+  </form>
+
+  <p id="mensagem"></p>
+
+  <script>
+    // Preenche os hidden com os params da URL (ou tenta buscar /auth/me se faltar)
+    (function inicializar() {
+      const params = new URLSearchParams(window.location.search);
+      const usuarioId = params.get('usuarioId');
+      const regiaoId = params.get('regiaoId');
+
+    
+
+      console.log("URL search:", window.location.search);
+      console.log("params:", { usuarioId, regiaoId });
+
+      if (usuarioId) document.getElementById('fk_id_usuario').value = usuarioId;
+      if (regiaoId) document.getElementById('fk_id_regiao').value = regiaoId;
+
+      // opcional: se regiaoId não veio, tentar buscar via /auth/me
+      if (!regiaoId) {
+        fetch('/auth/me', { credentials: 'include' })
+          .then(r => r.ok ? r.json() : null)
+          .then(data => {
+            if (data) {
+              const fallbackRegiao = data.regiaoId || data.fk_id_regiao || data.regiao_id;
+              if (fallbackRegiao) {
+                document.getElementById('fk_id_regiao').value = fallbackRegiao;
+                console.log('regiao preenchida via /auth/me:', fallbackRegiao);
+              }
+            }
+          })
+          .catch(()=>console.warn('Não foi possível buscar /auth/me'));
+      }
+    })();
+
+    const form = document.getElementById('formDenuncia');
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+
+      // validações básicas
+      const fkUsuario = document.getElementById('fk_id_usuario').value;
+      const fkRegiao = document.getElementById('fk_id_regiao').value;
+      if (!fkUsuario || !fkRegiao) {
+        document.getElementById('mensagem').textContent = 'IDs do usuário/região não informados. Volte pela Home.';
+        console.log('fkUsuario, fkRegiao:', fkUsuario, fkRegiao);
+        return;
+      }
+
+      // construir FormData diretamente do form (inclui hidden inputs)
+      const formData = new FormData(form);
+
+      // debug: listar conteúdo do FormData no console
+      for (const pair of formData.entries()) {
+        console.log(pair[0], '=', pair[1]);
+      }
+
+      try {
+        const resposta = await fetch('/api/denuncias', {
+          method: 'POST',
+          body: formData,
+          credentials: 'include'
+        });
+
+        if (resposta.ok) {
+          document.getElementById('mensagem').textContent = 'Denúncia cadastrada com sucesso!';
+          // redireciona mantendo os params na URL
+          window.location.href = `/home_comum.html?usuarioId=${encodeURIComponent(fkUsuario)}&regiaoId=${encodeURIComponent(fkRegiao)}`;
+        } else {
+          const erro = await resposta.json().catch(() => ({}));
+          document.getElementById('mensagem').textContent = 'Erro ao cadastrar denúncia: ' + (erro.erro || 'verifique os campos.');
+        }
+      } catch (err) {
+        console.error('Erro no fetch:', err);
+        document.getElementById('mensagem').textContent = 'Erro de conexão.';
+      }
+    });
+  </script>
+</body>
+</html>

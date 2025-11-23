@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <title>Minhas Denúncias</title>
+</head>
+<body>
+  <h1 id="titulo">Denúncias</h1>
+
+  <!-- FILTRO MANUAL PARA SUPERADMIN -->
+  <div id="filtro-regiao" style="display:none; margin-bottom: 15px;">
+    <label><strong>Filtrar por Região:</strong></label>
+    <input type="text" id="input-regiao" placeholder="Digite o nome da região">
+    <button id="btn-filtrar">Filtrar</button>
+  </div>
+
+  <div id="lista-denuncias"></div>
+  <p id="mensagem"></p>
+
+<script>
+
+  /* ============================
+          CARREGAR DENÚNCIAS
+     ============================ */
+  async function carregarDenuncias(filtroRegiao = "") {
+    try {
+      const res = await fetch("/auth/me", { credentials: "include" });
+      if (!res.ok) throw new Error("Sessão inválida");
+
+      const usuario = await res.json();
+      const { id, tipo, regiaoId } = usuario;
+
+      let endpoint = "/api/denuncias";
+      let params = new URLSearchParams();
+
+      /* ========= COMUM ========= */
+      if (tipo === "comum") {
+        params.append("usuarioId", id);
+        document.getElementById("titulo").textContent = "Minhas Denúncias";
+      }
+
+      /* ========= ADMIN ========= */
+      else if (tipo === "admin") {
+        params.append("regiaoId", regiaoId);
+        params.append("tipo", "admin");
+        document.getElementById("titulo").textContent = "Denúncias da Minha Região";
+      }
+
+      /* ======== SUPERADMIN ======== */
+      else if (tipo === "superadmin") {
+        document.getElementById("titulo").textContent = "Todas as Denúncias";
+        document.getElementById("filtro-regiao").style.display = "block";
+        params.append("tipo", "superadmin"); 
+        
+        if (filtroRegiao.trim() !== "") {
+          params.append("nomeRegiao", filtroRegiao.trim());
+        }
+      }
+
+      if ([...params].length > 0) {
+        endpoint += "?" + params.toString();
+      }
+
+      /* ============================
+              BUSCAR DENÚNCIAS
+         ============================ */
+      const resposta = await fetch(endpoint, { credentials: "include" });
+      if (!resposta.ok) throw new Error("Erro ao buscar denúncias");
+
+      const denuncias = await resposta.json();
+      const container = document.getElementById("lista-denuncias");
+      container.innerHTML = "";
+
+      if (denuncias.length === 0) {
+        document.getElementById("mensagem").textContent = "Nenhuma denúncia encontrada.";
+        return;
+      }
+
+      document.getElementById("mensagem").textContent = "";
+
+      denuncias.forEach(d => {
+        const div = document.createElement("div");
+        div.style.border = "1px solid #ccc";
+        div.style.margin = "10px";
+        div.style.padding = "10px";
+
+        let conteudo = `
+          <strong>Tipo:</strong> ${d.tipo_denuncia}<br>
+          <strong>Descrição:</strong> ${d.descricao_denuncia}<br>
+          <strong>Status:</strong> ${d.status_denuncia || "pendente"}<br>
+          <strong>Usuário:</strong> ${d.nome_usuario || "—"}<br>
+          <strong>Região:</strong> ${d.nome_regiao || "—"}<br>
+          <strong>Data:</strong> ${new Date(d.data_denuncia).toLocaleDateString("pt-BR")}<br>
+          ${d.foto_denuncia ? `<img src="${d.foto_denuncia}" width="200">` : ""}
+          <br><br>
+          ${d.resposta_denuncia ? `<strong>Resposta enviada:</strong> ${d.resposta_denuncia}<br>` : ""}
+        `;
+
+        /* ============================
+              BOTÕES (CONDIÇÕES)
+           ============================ */
+
+        // Usuário comum
+        if (tipo === "comum") {
+          if (d.status_denuncia === "finalizada") {
+            conteudo += `<em>Denúncia finalizada — não é possível editar ou excluir.</em>`;
+          } else {
+            conteudo += `
+              <button class="editar-btn" data-id="${d.id_denuncia}">Editar</button>
+              <button class="excluir-btn" data-id="${d.id_denuncia}">Excluir</button>
+            `;
+          }
+        }
+
+        // Admin (só pode responder se ainda não respondeu)
+        else if (tipo === "admin") {
+          if (!d.resposta_denuncia) {
+            conteudo += `
+              <textarea class="resposta-input" data-id="${d.id_denuncia}" placeholder="Digite sua resposta aqui"></textarea>
+              <button class="responder-btn" data-id="${d.id_denuncia}">Responder</button>
+            `;
+          }
+        }
+
+        // Superadmin → não adicionamos botões
+        div.innerHTML = conteudo;
+        container.appendChild(div);
+      });
+
+    } catch (err) {
+      console.error("Erro:", err);
+      document.getElementById("mensagem").textContent = "Erro ao carregar denúncias.";
+    }
+  }
+
+  /* ============================
+         BOTÃO FILTRAR
+     ============================ */
+  document.getElementById("btn-filtrar").addEventListener("click", () => {
+    const filtro = document.getElementById("input-regiao").value;
+    carregarDenuncias(filtro);
+  });
+
+  /* ============================
+        EVENTOS DOS BOTÕES
+     ============================ */
+  document.addEventListener("click", async (e) => {
+
+    // Editar
+    if (e.target.classList.contains("editar-btn")) {
+      const id = e.target.dataset.id;
+      window.location.href = `/editar_denuncia.html?id=${id}`;
+    }
+
+    // Excluir
+    if (e.target.classList.contains("excluir-btn")) {
+      const id = e.target.dataset.id;
+
+      if (confirm("Tem certeza que deseja excluir esta denúncia?")) {
+        try {
+          const res = await fetch(`/api/denuncias/${id}`, {
+            method: "DELETE",
+            credentials: "include"
+          });
+
+          if (res.ok) {
+            alert("Denúncia excluída com sucesso!");
+            window.location.reload();
+          } else {
+            alert("Erro ao excluir denúncia.");
+          }
+
+        } catch (err) {
+          console.error(err);
+          alert("Erro de conexão ao excluir denúncia.");
+        }
+      }
+    }
+
+    // Responder (admin)
+    if (e.target.classList.contains("responder-btn")) {
+      const id = e.target.dataset.id;
+      const input = document.querySelector(`.resposta-input[data-id="${id}"]`);
+      const resposta = input.value.trim();
+
+      if (!resposta) {
+        alert("Digite uma resposta antes de enviar.");
+        return;
+      }
+
+      try {
+        const res = await fetch(`/api/denuncias/${id}/resposta`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ resposta }),
+          credentials: "include"
+        });
+
+        if (res.ok) {
+          alert("Resposta enviada com sucesso!");
+          window.location.reload();
+        } else {
+          alert("Erro ao enviar resposta.");
+        }
+
+      } catch (err) {
+        console.error(err);
+        alert("Erro de conexão ao enviar resposta.");
+      }
+    }
+  });
+
+  // iniciar
+  carregarDenuncias();
+
+</script>
+
+</body>
+</html>
