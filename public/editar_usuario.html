@@ -4,10 +4,18 @@
   <meta charset="UTF-8">
   <title>Editar Usuário</title>
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <link rel="stylesheet" href="css/editar_usuario.css">
 </head>
 <body>
 
+       <nav class="navbar">
+  <a id="btnHome" href="">Home</a>
+</nav>
+
   <h1>Editar Usuário</h1>
+
+
+
 
   <form id="formEditar">
     <input type="hidden" id="id_usuario">
@@ -33,7 +41,7 @@
     <label for="data_nascimento_usuario">Data de Nascimento:</label>
     <input type="date" id="data_nascimento_usuario" name="data_nascimento_usuario">
 
-    <!-- Campo de região que será escondido para superadmin -->
+   
     <div id="campo-regiao">
       <label for="regiao_usuario">Região Administrativa:</label>
       <select id="regiao_usuario" name="regiao_usuario">
@@ -82,7 +90,7 @@
   <p id="mensagem"></p>
 
   <script>
-    // variável global para guardar a senha atual
+    
     let senhaAtual = "";
 
     async function carregarUsuario() {
@@ -108,10 +116,10 @@
       document.getElementById('regiao_usuario').value = usuario.regiao_usuario || '';
       document.getElementById('cep_usuario').value = usuario.cep_usuario || '';
 
-      // guarda a senha atual para usar caso o campo fique vazio
+      
       senhaAtual = usuario.senha_usuario || "";
 
-      // 🔎 Se for superadmin, esconder campo de região
+  
       if (usuario.tipo_usuario === "superadmin" || usuario.tipo === "superadmin") {
         document.getElementById("campo-regiao").style.display = "none";
       }
@@ -131,7 +139,7 @@
         cep_usuario: document.getElementById('cep_usuario').value
       };
 
-      // 🔎 Se o campo senha estiver vazio, usa a senha atual
+    
       const senhaDigitada = document.getElementById('senha_usuario').value;
       if (senhaDigitada && senhaDigitada.trim() !== "") {
         dados.senha_usuario = senhaDigitada;
@@ -139,7 +147,7 @@
         dados.senha_usuario = senhaAtual;
       }
 
-      // 🔎 Só envia regiao_usuario se não for superadmin
+  
       const campoRegiao = document.getElementById("campo-regiao");
       if (campoRegiao.style.display !== "none") {
         dados.regiao_usuario = document.getElementById('regiao_usuario').value;
@@ -176,6 +184,35 @@
         document.getElementById('mensagem').textContent = "Erro ao atualizar usuário.";
       }
     });
+
+    
+  async function irParaHome() {
+    try {
+      const resposta = await fetch("/auth/me", { credentials: "include" });
+      if (resposta.ok) {
+        const usuario = await resposta.json();
+
+        if (usuario.tipo === "superadmin") {
+          window.location.href = "/home_superadmin.html";
+        } else if (usuario.tipo === "admin") {
+          window.location.href = "/home_admin.html";
+        } else {
+          window.location.href = "/home_comum.html";
+        }
+      } else {
+        window.location.href = "/login.html"; 
+      }
+    } catch (err) {
+      console.error("Erro ao verificar sessão:", err);
+      window.location.href = "/login.html";
+    }
+  }
+
+  
+  document.getElementById("btnHome").addEventListener("click", function(e) {
+    e.preventDefault(); 
+    irParaHome();
+  });
 
     carregarUsuario();
   </script>

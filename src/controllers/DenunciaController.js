@@ -2,9 +2,6 @@ const db = require("../../db");
 
 class DenunciaController {
 
-  // ────────────────────────────────
-  // 1. Criar denúncia
-  // ────────────────────────────────
   criar(req, res) {
     const { fk_id_usuario, fk_id_regiao, tipo_denuncia, descricao_denuncia, foto_denuncia } = req.body;
 
@@ -32,7 +29,7 @@ class DenunciaController {
 
     console.log("📌 Parâmetros recebidos em /api/denuncias:", req.query);
 
-    // Base SQL
+    
     let sql = `
       SELECT 
         d.*, 
@@ -46,25 +43,18 @@ class DenunciaController {
 
     const params = [];
 
-    /* ======================================================
-       🔹 USUÁRIO COMUM → só vê as próprias denúncias
-    ======================================================= */
+
     if (tipo === "comum" && usuarioId) {
       sql += ` AND d.fk_id_usuario = ?`;
       params.push(usuarioId);
     }
 
-    /* ======================================================
-       🔹 ADMINISTRADOR DE REGIÃO → só denúncias da região
-    ======================================================= */
+   
     else if (tipo === "admin" && regiaoId) {
       sql += ` AND d.fk_id_regiao = ?`;
       params.push(regiaoId);
     }
 
-    /* ======================================================
-       🔹 SUPERADMIN → pode filtrar por nome de região
-    ======================================================= */
     if (tipo === "superadmin") {
       if (nomeRegiao && nomeRegiao.trim() !== "") {
         sql += ` AND r.nome_regiao LIKE ?`;
@@ -85,16 +75,12 @@ class DenunciaController {
     });
 
   } catch (e) {
-    console.error("❌ Erro inesperado:", e);
+    console.error(" Erro inesperado:", e);
     return res.status(500).json({ erro: "Erro inesperado no servidor." });
   }
 }
 
 
-
-  // ────────────────────────────────
-  // 3. Buscar denúncia específica
-  // ────────────────────────────────
   buscarPorId(req, res) {
     const { id } = req.params;
 
@@ -117,10 +103,6 @@ class DenunciaController {
 
 
 
-
-  // ────────────────────────────────
-  // 4. Atualizar denúncia (usuário)
-  // ────────────────────────────────
   atualizar(req, res) {
     const { id } = req.params;
     const { tipo_denuncia, descricao_denuncia, status_denuncia, foto_denuncia } = req.body;
@@ -144,10 +126,6 @@ class DenunciaController {
 
 
 
-
-  // ────────────────────────────────
-  // 5. RESPONDER denúncia (ADMINISTRADOR DA REGIÃO)
-  // ────────────────────────────────
   responder(req, res) {
     const { id } = req.params;
     const { resposta } = req.body;

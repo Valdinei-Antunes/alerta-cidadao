@@ -3,11 +3,17 @@
 <head>
   <meta charset="UTF-8">
   <title>Minhas Denúncias</title>
+  <link rel="stylesheet" href="css/lista_denuncias.css">
 </head>
 <body>
+
+<nav class="navbar">
+  <a id="btnHome" href="">Home</a>
+</nav>
+
   <h1 id="titulo">Denúncias</h1>
 
-  <!-- FILTRO MANUAL PARA SUPERADMIN -->
+
   <div id="filtro-regiao" style="display:none; margin-bottom: 15px;">
     <label><strong>Filtrar por Região:</strong></label>
     <input type="text" id="input-regiao" placeholder="Digite o nome da região">
@@ -19,9 +25,7 @@
 
 <script>
 
-  /* ============================
-          CARREGAR DENÚNCIAS
-     ============================ */
+ 
   async function carregarDenuncias(filtroRegiao = "") {
     try {
       const res = await fetch("/auth/me", { credentials: "include" });
@@ -33,20 +37,19 @@
       let endpoint = "/api/denuncias";
       let params = new URLSearchParams();
 
-      /* ========= COMUM ========= */
+      
       if (tipo === "comum") {
         params.append("usuarioId", id);
+        params.append("tipo", "comum"); 
         document.getElementById("titulo").textContent = "Minhas Denúncias";
       }
 
-      /* ========= ADMIN ========= */
       else if (tipo === "admin") {
         params.append("regiaoId", regiaoId);
         params.append("tipo", "admin");
         document.getElementById("titulo").textContent = "Denúncias da Minha Região";
       }
 
-      /* ======== SUPERADMIN ======== */
       else if (tipo === "superadmin") {
         document.getElementById("titulo").textContent = "Todas as Denúncias";
         document.getElementById("filtro-regiao").style.display = "block";
@@ -61,9 +64,7 @@
         endpoint += "?" + params.toString();
       }
 
-      /* ============================
-              BUSCAR DENÚNCIAS
-         ============================ */
+ 
       const resposta = await fetch(endpoint, { credentials: "include" });
       if (!resposta.ok) throw new Error("Erro ao buscar denúncias");
 
@@ -96,11 +97,7 @@
           ${d.resposta_denuncia ? `<strong>Resposta enviada:</strong> ${d.resposta_denuncia}<br>` : ""}
         `;
 
-        /* ============================
-              BOTÕES (CONDIÇÕES)
-           ============================ */
-
-        // Usuário comum
+     
         if (tipo === "comum") {
           if (d.status_denuncia === "finalizada") {
             conteudo += `<em>Denúncia finalizada — não é possível editar ou excluir.</em>`;
@@ -112,7 +109,6 @@
           }
         }
 
-        // Admin (só pode responder se ainda não respondeu)
         else if (tipo === "admin") {
           if (!d.resposta_denuncia) {
             conteudo += `
@@ -122,7 +118,7 @@
           }
         }
 
-        // Superadmin → não adicionamos botões
+    
         div.innerHTML = conteudo;
         container.appendChild(div);
       });
@@ -133,26 +129,25 @@
     }
   }
 
-  /* ============================
-         BOTÃO FILTRAR
-     ============================ */
-  document.getElementById("btn-filtrar").addEventListener("click", () => {
+  const botaoFiltrar = document.getElementById("btn-filtrar");
+if (botaoFiltrar) {
+  botaoFiltrar.addEventListener("click", () => {
     const filtro = document.getElementById("input-regiao").value;
     carregarDenuncias(filtro);
   });
+}
 
-  /* ============================
-        EVENTOS DOS BOTÕES
-     ============================ */
+
+
   document.addEventListener("click", async (e) => {
 
-    // Editar
+    
     if (e.target.classList.contains("editar-btn")) {
       const id = e.target.dataset.id;
       window.location.href = `/editar_denuncia.html?id=${id}`;
     }
 
-    // Excluir
+    
     if (e.target.classList.contains("excluir-btn")) {
       const id = e.target.dataset.id;
 
@@ -177,7 +172,7 @@
       }
     }
 
-    // Responder (admin)
+    
     if (e.target.classList.contains("responder-btn")) {
       const id = e.target.dataset.id;
       const input = document.querySelector(`.resposta-input[data-id="${id}"]`);
@@ -210,7 +205,36 @@
     }
   });
 
-  // iniciar
+  
+  async function irParaHome() {
+    try {
+      const resposta = await fetch("/auth/me", { credentials: "include" });
+      if (resposta.ok) {
+        const usuario = await resposta.json();
+
+        if (usuario.tipo === "superadmin") {
+          window.location.href = "/home_superadmin.html";
+        } else if (usuario.tipo === "admin") {
+          window.location.href = "/home_admin.html";
+        } else {
+          window.location.href = "/home_comum.html";
+        }
+      } else {
+        window.location.href = "/login.html"; 
+      }
+    } catch (err) {
+      console.error("Erro ao verificar sessão:", err);
+      window.location.href = "/login.html";
+    }
+  }
+
+  
+  document.getElementById("btnHome").addEventListener("click", function(e) {
+    e.preventDefault(); 
+    irParaHome();
+  });
+
+  
   carregarDenuncias();
 
 </script>

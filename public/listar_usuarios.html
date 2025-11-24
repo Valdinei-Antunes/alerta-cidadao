@@ -3,11 +3,17 @@
 <head>
   <meta charset="UTF-8">
   <title>Listar Usuários</title>
+  <link rel="stylesheet" href="css/listar_usuarios.css">
 </head>
 <body>
+
+   <nav class="navbar">
+  <a id="btnHome" href="home_superadmin.html">Home</a>
+</nav>
+
   <h1>Lista de Usuários</h1>
 
-  <!-- Filtro -->
+  
   <label for="filtroEmail">Pesquisar por email:</label>
   <input type="text" id="filtroEmail" placeholder="Digite o email...">
   <button onclick="carregarUsuarios()">Filtrar</button>

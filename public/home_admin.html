@@ -3,8 +3,11 @@
 <head>
   <meta charset="UTF-8">
   <title>Painel Administrativo</title>
+  <link rel="stylesheet" href="css/home_admin.css">
 </head>
 <body>
+
+
   <h1 id="painel">Painel Administrativo</h1>
 
   <nav>
@@ -16,7 +19,7 @@
   </nav>
 
   <script>
-    // Buscar dados do usuário logado
+ 
     fetch("/auth/me", { credentials: "include" })
       .then(res => res.json())
       .then(data => {

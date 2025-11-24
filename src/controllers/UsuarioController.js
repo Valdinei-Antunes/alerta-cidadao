@@ -49,7 +49,7 @@ const params = [
 listar(req, res) {
     const { email } = req.query;
 
-    // Se houver filtro de email
+    
     if (email) {
         const sql = "SELECT * FROM usuarios WHERE email_usuario LIKE ?";
         db.query(sql, [`%${email}%`], (err, results) => {
@@ -59,7 +59,7 @@ listar(req, res) {
         return;
     }
 
-    // Caso sem filtro
+    
     const sql = "SELECT * FROM usuarios";
     db.query(sql, (err, results) => {
         if (err) return res.status(400).json({ erro: err });

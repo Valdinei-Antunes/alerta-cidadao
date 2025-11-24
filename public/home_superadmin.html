@@ -3,6 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <title>Painel do Superadmin</title>
+  <link rel="stylesheet" href="css/home_superadmin.css">
 </head>
 <body>
   <h1 id="painel">Painel do Superadmin</h1>
@@ -19,12 +20,12 @@
   </nav>
 
   <script>
-    // Buscar dados do superadmin logado
+
     fetch("/auth/me", { credentials: "include" })
       .then(res => res.json())
       .then(data => {
         document.getElementById("painel").textContent = "Painel do Superadmin - " + data.nome;
-        // Atualiza o link de edição com o id retornado
+
         document.getElementById("link-editar").href = "/editar_usuario.html?id=" + data.id;
       })
       .catch(err => {
@@ -32,7 +33,7 @@
         console.error(err);
       });
 
-    // Função de logout
+   
     document.getElementById("logout").addEventListener("click", function (e) {
       e.preventDefault();
       fetch("/auth/logout", {

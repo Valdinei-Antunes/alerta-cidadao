@@ -3,11 +3,18 @@
 <head>
   <meta charset="UTF-8">
   <title>Listar Regiões</title>
+  <link rel="stylesheet" href="css/listar_regioes.css">
 </head>
 <body>
+  
+     <nav class="navbar">
+  <a id="btnHome" href="home_superadmin.html">Home</a>
+</nav>
+  
+
   <h1>Lista de Regiões</h1>
 
-  <!-- 🔍 FILTRO -->
+  
   <div style="margin-bottom: 15px;">
     <label><strong>Filtrar por nome:</strong></label>
     <input type="text" id="input-filtro" placeholder="Digite o nome da região">
@@ -67,7 +74,7 @@
       });
     }
 
-    // 🔘 BOTÃO FILTRAR
+   
     document.getElementById("btn-filtrar").addEventListener("click", () => {
       const filtro = document.getElementById("input-filtro").value;
       carregarRegioes(filtro);

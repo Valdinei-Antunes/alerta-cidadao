@@ -1,0 +1,233 @@
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+  font-family: "Inter", "Segoe UI", Arial, sans-serif;
+}
+
+body {
+  background: linear-gradient(135deg, #e8eef7, #f4f7fb);
+ 
+}
+
+
+.navbar {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: auto;
+  padding: 8px 12px;
+  
+  backdrop-filter: blur(6px);
+  box-shadow: 0 4px 15px rgba(0,0,0,0.12);
+  display: flex;
+  justify-content: flex-start;
+  border-radius: 0 0 12px 12px;
+  margin-bottom: 25px;
+}
+
+.navbar a {
+  padding: 6px 14px;
+  background: linear-gradient(135deg, #4a8ef0, #3a78d4);
+  color: white;
+  font-size: 14px;
+  font-weight: 600;
+  border-radius: 8px;
+  text-decoration: none;
+  display: inline-block;
+  box-shadow: 0 3px 8px rgba(63,115,227,0.35);
+  transition: 0.25s ease;
+}
+
+.navbar a:hover {
+  background: linear-gradient(135deg, #3f7dde, #346ec5);
+  transform: translateY(-2px);
+}
+
+h1 {
+  text-align: center;
+  font-size: 32px;
+  font-weight: 700;
+  color: #2d3e50;
+  margin-bottom: 25px;
+  text-shadow: 0 2px 8px rgba(0,0,0,0.12);
+  animation: fadeIn 0.6s ease-out;
+}
+
+@keyframes fadeIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+#filtro-regiao {
+  text-align: center;
+  margin-bottom: 25px;
+}
+
+#filtro-regiao label {
+  font-size: 16px;
+  font-weight: 700;
+  color: #2d3e50;
+}
+
+#input-regiao {
+  padding: 10px 14px;
+  font-size: 15px;
+  margin-left: 8px;
+  border-radius: 10px;
+  border: 1px solid #c7d1e0;
+  background: #f9fbfd;
+  transition: 0.25s ease;
+}
+
+#input-regiao:focus {
+  outline: none;
+  border-color: #4a8ef0;
+  box-shadow: 0 0 0 3px rgba(74,142,240,0.2);
+}
+
+#btn-filtrar {
+  padding: 10px 18px;
+  margin-left: 10px;
+  border: none;
+  background: linear-gradient(135deg, #4a8ef0, #3a78d4);
+  color: white;
+  font-weight: 700;
+  border-radius: 10px;
+  cursor: pointer;
+  transition: 0.25s ease;
+  box-shadow: 0 3px 10px rgba(63,115,227,0.35);
+}
+
+#btn-filtrar:hover {
+  transform: translateY(-2px);
+  background: linear-gradient(135deg, #3f7dde, #346ec5);
+}
+
+#lista-denuncias {
+  max-width: 900px;
+  margin: 0 auto;
+}
+
+#lista-denuncias div {
+  background: #ffffffdd;
+  backdrop-filter: blur(4px);
+  border-radius: 16px;
+  padding: 22px;
+  margin-bottom: 20px;
+  box-shadow: 0 5px 18px rgba(0,0,0,0.12);
+  border: 1px solid #dfe6f1;
+  transition: 0.25s ease;
+}
+
+#lista-denuncias div:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 8px 22px rgba(0,0,0,0.18);
+}
+
+#lista-denuncias strong {
+  color: #2d3e50;
+  font-weight: 700;
+}
+
+#lista-denuncias img {
+  margin-top: 10px;
+  border-radius: 10px;
+  max-width: 250px;
+  box-shadow: 0 3px 12px rgba(0,0,0,0.15);
+}
+
+.editar-btn,
+.excluir-btn,
+.responder-btn {
+  padding: 12px 18px;
+  margin: 10px 6px 0 0;
+  border: none;
+  border-radius: 10px;
+  font-size: 15px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: 0.25s ease;
+}
+
+.editar-btn {
+  background: #4a8ef0;
+  color: white;
+  box-shadow: 0 3px 10px rgba(63,115,227,0.35);
+}
+
+.editar-btn:hover {
+  background: #3a78d4;
+  transform: translateY(-2px);
+}
+
+.excluir-btn {
+  background: #e74c3c;
+  color: white;
+  box-shadow: 0 3px 10px rgba(231,76,60,0.35);
+}
+
+.excluir-btn:hover {
+  background: #d63b2d;
+  transform: translateY(-2px);
+}
+
+.responder-btn {
+  background: #27ae60;
+  color: white;
+  box-shadow: 0 3px 10px rgba(39,174,96,0.35);
+}
+
+.responder-btn:hover {
+  background: #1f8c4d;
+  transform: translateY(-2px);
+}
+
+.resposta-input {
+  width: 100%;
+  margin-top: 12px;
+  padding: 14px;
+  border-radius: 10px;
+  border: 1px solid #c7d1e0;
+  background: #f9fbfd;
+  resize: vertical;
+  min-height: 80px;
+  transition: 0.25s ease;
+}
+
+.resposta-input:focus {
+  outline: none;
+  border-color: #4a8ef0;
+  box-shadow: 0 0 0 4px rgba(74,142,240,0.17);
+}
+
+#mensagem {
+  text-align: center;
+  font-size: 17px;
+  margin-top: 20px;
+  color: #e74c3c;
+  font-weight: 700;
+}
+
+@media (max-width: 600px) {
+  #lista-denuncias div {
+    padding: 18px;
+  }
+
+  .editar-btn,
+  .excluir-btn,
+  .responder-btn {
+    width: 100%;
+    margin-right: 0;
+    margin-top: 12px;
+  }
+
+  #input-regiao {
+    margin-top: 10px;
+  }
+
+  #btn-filtrar {
+    margin-top: 12px;
+    width: 100%;
+  }
+}

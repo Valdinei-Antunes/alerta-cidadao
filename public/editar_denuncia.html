@@ -4,8 +4,14 @@
   <meta charset="UTF-8">
   <title>Editar Denúncia</title>
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <link rel="stylesheet" href="css/editar_denuncia.css">
 </head>
 <body>
+
+  
+  <nav class="navbar">
+  <a id="btnHome" href="home_comum.html">Home</a>
+</nav>
 
   <h1>Editar Denúncia</h1>
 
@@ -28,13 +34,7 @@
     <label for="descricao_denuncia">Descrição:</label>
     <textarea id="descricao_denuncia" name="descricao_denuncia" required></textarea>
 
-    <label for="status_denuncia">Status:</label>
-    <select id="status_denuncia" name="status_denuncia">
-      <option value="aberta">Aberta</option>
-      <option value="em análise">Em análise</option>
-      <option value="resolvida">Resolvida</option>
-      <option value="fechada">Fechada</option>
-    </select>
+    
 
     <label for="foto_denuncia">Foto (URL):</label>
     <input type="text" id="foto_denuncia" name="foto_denuncia">
@@ -60,7 +60,6 @@
       document.getElementById("id_denuncia").value = denuncia.id_denuncia;
       document.getElementById("tipo_denuncia").value = denuncia.tipo_denuncia || "outros";
       document.getElementById("descricao_denuncia").value = denuncia.descricao_denuncia || "";
-      document.getElementById("status_denuncia").value = denuncia.status_denuncia || "aberta";
       document.getElementById("foto_denuncia").value = denuncia.foto_denuncia || "";
     }
 
@@ -68,12 +67,13 @@
       e.preventDefault();
 
       const id = document.getElementById("id_denuncia").value;
+
       const dados = {
         tipo_denuncia: document.getElementById("tipo_denuncia").value,
         descricao_denuncia: document.getElementById("descricao_denuncia").value,
-        status_denuncia: document.getElementById("status_denuncia").value,
         foto_denuncia: document.getElementById("foto_denuncia").value
       };
+
 
       const resposta = await fetch(`/api/denuncias/${id}`, {
         method: "PUT",

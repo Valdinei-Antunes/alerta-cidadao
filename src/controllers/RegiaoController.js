@@ -3,7 +3,7 @@ const db = require("../../db");
 class RegiaoController {
  
   listar(req, res) {
-  const { nome } = req.query;  // 🔥 filtro opcional
+  const { nome } = req.query; 
 
   let sql = "SELECT * FROM regiao_administrativa WHERE 1=1";
   const params = [];

@@ -21,18 +21,18 @@ class AuthController {
       return res.status(401).json({ mensagem: "Senha incorreta" });
     }
 
-    // SALVA NA SESSÃO — AGORA CORRETO
+  
     req.session.usuarioId = usuario.id_usuario;
     req.session.tipo = usuario.tipo_usuario;
-    req.session.regiaoId = usuario.regiao_usuario; // esta é a FK verdadeira
+    req.session.regiaoId = usuario.regiao_usuario; 
 
-    // RETORNA PARA O FRONTEND
+    
     return res.json({
       mensagem: "Login realizado com sucesso",
       id: usuario.id_usuario,
       tipo: usuario.tipo_usuario,
-      regiaoId: usuario.regiao_usuario,  // <-- CORRIGIDO
-      regiaoNome: usuario.nome_regiao    // opcional
+      regiaoId: usuario.regiao_usuario,  
+      regiaoNome: usuario.nome_regiao    
     });
   });
 }

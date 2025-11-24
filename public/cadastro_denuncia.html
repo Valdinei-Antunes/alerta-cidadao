@@ -3,13 +3,19 @@
 <head>
   <meta charset="UTF-8">
   <title>Cadastrar Denúncia</title>
+    <link rel="stylesheet" href="css/cadastro_denuncia.css">
 </head>
 <body>
+
+  <nav class="navbar">
+  <a id="btnHome" href="home_comum.html">Home</a>
+</nav>
+
 
   <h1>Cadastrar Denúncia</h1>
 
   <form id="formDenuncia" enctype="multipart/form-data">
-    <!-- hidden inputs obrigatórios para garantir envio -->
+
     <input type="hidden" id="fk_id_usuario" name="fk_id_usuario">
     <input type="hidden" id="fk_id_regiao" name="fk_id_regiao">
 
@@ -39,7 +45,7 @@
   <p id="mensagem"></p>
 
   <script>
-    // Preenche os hidden com os params da URL (ou tenta buscar /auth/me se faltar)
+    
     (function inicializar() {
       const params = new URLSearchParams(window.location.search);
       const usuarioId = params.get('usuarioId');
@@ -53,7 +59,7 @@
       if (usuarioId) document.getElementById('fk_id_usuario').value = usuarioId;
       if (regiaoId) document.getElementById('fk_id_regiao').value = regiaoId;
 
-      // opcional: se regiaoId não veio, tentar buscar via /auth/me
+   
       if (!regiaoId) {
         fetch('/auth/me', { credentials: 'include' })
           .then(r => r.ok ? r.json() : null)
@@ -74,7 +80,6 @@
     form.addEventListener('submit', async (e) => {
       e.preventDefault();
 
-      // validações básicas
       const fkUsuario = document.getElementById('fk_id_usuario').value;
       const fkRegiao = document.getElementById('fk_id_regiao').value;
       if (!fkUsuario || !fkRegiao) {
@@ -83,10 +88,8 @@
         return;
       }
 
-      // construir FormData diretamente do form (inclui hidden inputs)
       const formData = new FormData(form);
 
-      // debug: listar conteúdo do FormData no console
       for (const pair of formData.entries()) {
         console.log(pair[0], '=', pair[1]);
       }
@@ -100,7 +103,7 @@
 
         if (resposta.ok) {
           document.getElementById('mensagem').textContent = 'Denúncia cadastrada com sucesso!';
-          // redireciona mantendo os params na URL
+     
           window.location.href = `/home_comum.html?usuarioId=${encodeURIComponent(fkUsuario)}&regiaoId=${encodeURIComponent(fkRegiao)}`;
         } else {
           const erro = await resposta.json().catch(() => ({}));
