@@ -24,7 +24,6 @@
       .then(res => res.json())
       .then(data => {
         document.getElementById("painel").textContent = "Painel Administrativo - Região " + data.regiao;
-        // Agora o link leva direto para lista_denuncia.html
         document.getElementById("link-denuncias").href = "/lista_denuncias.html";
         document.getElementById("link-editar").href = "/editar_usuario.html?id=" + data.id;
       })

@@ -32,7 +32,8 @@ class AuthController {
       id: usuario.id_usuario,
       tipo: usuario.tipo_usuario,
       regiaoId: usuario.regiao_usuario,  
-      regiaoNome: usuario.nome_regiao    
+      regiaoNome: usuario.nome_regiao,    
+      nome_usuario: usuario.nome_usuario
     });
   });
 }
